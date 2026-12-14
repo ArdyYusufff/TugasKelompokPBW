@@ -1,0 +1,6 @@
+{
+  "name": "NextLevel Gaming - Rental PlayStation",
+  "description": "Website usaha rental PlayStation NextLevel Gaming (Play More. Level Up.) dengan HTML5, CSS3, dan Vanilla JavaScript untuk projek UTS Pemrograman Berbasis Web Universitas Gunadarma.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
