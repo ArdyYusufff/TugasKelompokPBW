@@ -56,6 +56,7 @@ html {
   scroll-behavior: smooth;
   color-scheme: light;
   scroll-padding-top: calc(var(--header-height) + 16px);
+  overflow-x: clip;
 }
 
 body {
@@ -635,6 +636,9 @@ body.drawer-open {
 
 .service-card,
 .gallery-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   padding: clamp(12px, 1.3vw, 16px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-image-card);
@@ -667,7 +671,8 @@ body.drawer-open {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: auto;
+  padding-top: 10px;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--accent);
@@ -925,30 +930,34 @@ body.drawer-open {
   display: none;
 }
 
-/* Layout Kalkulator + Simulasi Booking (Panel Tunggal Terpusat) */
-.section-header--center {
-  margin-inline: auto;
-  text-align: center;
+/* Layout Kalkulator + Simulasi Booking (Selaras 2 Kolom dengan Halaman Kontak) */
+.booking-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 28px;
+  align-items: start;
 }
 
-.section-header--center .section-subtitle {
-  margin-inline: auto;
+.booking-grid > *,
+.contact-grid > *,
+.about-story-grid > *,
+.vision-mission-grid > *,
+.hero-grid > *,
+.visit-grid > div {
+  min-width: 0;
 }
 
-.booking-single {
-  max-width: 720px;
-  margin-inline: auto;
+.booking-summary-panel {
+  position: sticky;
+  top: calc(var(--header-height) + 20px);
+}
+
+.booking-submit-wrap {
+  margin-top: 18px;
 }
 
 .calc-summary--inline {
-  margin-top: 4px;
-}
-
-.tools-split {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: 28px;
-  align-items: start;
+  margin-top: 0;
 }
 
 .panel-card {
@@ -956,6 +965,7 @@ body.drawer-open {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 28px;
+  min-width: 0;
 }
 
 .panel-title {
@@ -1381,7 +1391,7 @@ textarea.form-control {
 
 .time-slot-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
   gap: 8px;
 }
 
@@ -2217,9 +2227,13 @@ textarea.form-control {
 /* 16. RESPONSIF TABLET & SMARTPHONE */
 @media (max-width: 1024px) {
   .about-story-grid,
-  .tools-split,
-  .contact-grid {
+  .contact-grid,
+  .booking-grid {
     grid-template-columns: 1fr;
+  }
+
+  .booking-summary-panel {
+    position: static;
   }
 
   .card-grid-4 {
@@ -2236,6 +2250,25 @@ textarea.form-control {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  #layanan-unggulan .card-grid-3,
+  #catalog-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vision-mission-grid,
+  .visit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .visit-grid > div {
+    padding: 14px 0;
+  }
+
+  .visit-grid > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
   .nav-desktop,
   .header-cta-desktop {
     display: none;
@@ -2246,7 +2279,7 @@ textarea.form-control {
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 720px) {
   .hero-grid {
     grid-template-columns: 1fr;
   }
@@ -2263,19 +2296,6 @@ textarea.form-control {
     padding-top: 32px;
   }
 
-  .visit-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .visit-grid > div {
-    padding: 12px 0;
-  }
-
-  .visit-grid > div + div {
-    border-left: 0;
-    border-top: 1px solid var(--border-subtle);
-  }
-
   .lightbox-meta {
     flex-direction: column;
     align-items: flex-start;
@@ -2287,8 +2307,12 @@ textarea.form-control {
     padding-block: 42px;
   }
 
+  .page-banner {
+    padding-block: 34px 28px;
+  }
+
   .container {
-    padding-inline: 18px;
+    padding-inline: 16px;
   }
 
   .card-grid-3,
@@ -2305,8 +2329,9 @@ textarea.form-control {
     grid-template-columns: 1fr;
   }
 
-  .panel-card {
-    padding: 22px 18px;
+  .panel-card,
+  .vm-panel {
+    padding: 20px 16px;
   }
 
   .console-picker {
@@ -2342,12 +2367,16 @@ textarea.form-control {
   }
 
   .time-slot-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
   }
 
-  .booking-live-bar {
-    flex-direction: column;
-    align-items: flex-start;
+  .calendar-popover {
+    padding: 12px;
+  }
+
+  .calendar-day {
+    height: 34px;
+    font-size: 0.82rem;
   }
 
   .segmented-group {
@@ -2379,6 +2408,21 @@ textarea.form-control {
     bottom: 18px;
     width: 42px;
     height: 42px;
+  }
+}
+
+@media (max-width: 520px) {
+  .contact-item {
+    flex-wrap: wrap;
+  }
+
+  .contact-item .copy-btn {
+    margin-left: 48px;
+  }
+
+  .hours-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
   }
 }
 

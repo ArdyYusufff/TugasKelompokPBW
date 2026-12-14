@@ -146,7 +146,7 @@ function initScrollEnhancements() {
 /* 4. ANIMASI SCROLL REVEAL */
 function initScrollReveal() {
   const targets = document.querySelectorAll(
-    '.service-card, .feature-card, .gallery-card, .vm-panel, .panel-card, .cta-band'
+    '.service-card, .feature-card, .gallery-card, .vm-panel, .cta-band'
   );
   if (targets.length === 0) return;
 
@@ -156,20 +156,26 @@ function initScrollReveal() {
   }
 
   targets.forEach((el, index) => {
+    const delayMs = (index % 4) * 50;
     el.classList.add('reveal');
-    el.style.transitionDelay = `${(index % 4) * 55}ms`;
+    el.style.transitionDelay = `${delayMs}ms`;
   });
 
   const observer = new IntersectionObserver(
     (entries, obs) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          obs.unobserve(entry.target);
+          const el = entry.target;
+          el.classList.add('is-visible');
+          obs.unobserve(el);
+          setTimeout(() => {
+            el.classList.remove('reveal', 'is-visible');
+            el.style.transitionDelay = '';
+          }, 560);
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+    { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
   );
 
   targets.forEach((el) => observer.observe(el));
@@ -350,143 +356,6 @@ function initConsolePickers() {
     selectEl.addEventListener('change', syncVisual);
     syncVisual();
   });
-}
-
-/* 8. KALKULATOR HARGA RENTAL OTOMATIS (HALAMAN SERVICES) */
-function initRentalCalculator() {
-  const calcConsole = document.getElementById('calc-console');
-  const calcDuration = document.getElementById('calc-duration');
-  const summaryName = document.getElementById('calc-summary-name');
-  const summaryRate = document.getElementById('calc-summary-rate');
-  const summaryHours = document.getElementById('calc-summary-hours');
-  const summaryTotal = document.getElementById('calc-summary-total');
-  const applyCalcBtn = document.getElementById('apply-calc-btn');
-  const packageButtons = document.querySelectorAll('.select-package-btn');
-  const stepperButtons = document.querySelectorAll('[data-calc-step]');
-  const presetChips = document.querySelectorAll('[data-calc-hours]');
-
-  if (!calcConsole || !calcDuration) return;
-
-  const clampHours = (val) => {
-    let hours = parseInt(val, 10);
-    if (Number.isNaN(hours) || hours < 1) hours = 1;
-    if (hours > 12) hours = 12;
-    return hours;
-  };
-
-  const syncChipActive = (hours) => {
-    presetChips.forEach((chip) => {
-      const chipHours = parseInt(chip.getAttribute('data-calc-hours'), 10);
-      chip.classList.toggle('is-active', chipHours === hours);
-      chip.setAttribute('aria-pressed', String(chipHours === hours));
-    });
-  };
-
-  const updateCalculator = (animate = false) => {
-    const selectedKey = calcConsole.value;
-    const pkg =
-      BUSINESS_CONFIG.packages[selectedKey] ||
-      BUSINESS_CONFIG.packages['ps4-regular'];
-
-    const hours = clampHours(calcDuration.value);
-    const total = pkg.pricePerHour * hours;
-
-    if (summaryName) summaryName.textContent = pkg.label;
-    if (summaryRate) summaryRate.textContent = formatRupiah(pkg.pricePerHour);
-    if (summaryHours) summaryHours.textContent = `${hours} jam`;
-    if (summaryTotal) {
-      summaryTotal.textContent = formatRupiah(total);
-      if (animate) {
-        summaryTotal.classList.remove('is-updated');
-        void summaryTotal.offsetWidth;
-        summaryTotal.classList.add('is-updated');
-      }
-    }
-
-    syncChipActive(hours);
-  };
-
-  calcConsole.addEventListener('change', () => updateCalculator(true));
-  calcDuration.addEventListener('input', () => updateCalculator(true));
-  calcDuration.addEventListener('blur', () => {
-    calcDuration.value = String(clampHours(calcDuration.value));
-    updateCalculator(false);
-  });
-
-  // Tombol stepper (-) dan (+)
-  stepperButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const step = parseInt(btn.getAttribute('data-calc-step'), 10) || 0;
-      const nextHours = clampHours(clampHours(calcDuration.value) + step);
-      calcDuration.value = String(nextHours);
-      updateCalculator(true);
-    });
-  });
-
-  // Preset durasi cepat (1 Jam, 2 Jam, 3 Jam, 5 Jam)
-  presetChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const targetHours = clampHours(chip.getAttribute('data-calc-hours'));
-      calcDuration.value = String(targetHours);
-      updateCalculator(true);
-    });
-  });
-
-  // Tombol "Hitung & Booking" pada kartu katalog
-  packageButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetConsole = btn.getAttribute('data-console');
-      if (!targetConsole || !BUSINESS_CONFIG.packages[targetConsole]) return;
-
-      calcConsole.value = targetConsole;
-      calcConsole.dispatchEvent(new Event('change'));
-
-      const bookingConsole = document.getElementById('booking-console');
-      if (bookingConsole) {
-        bookingConsole.value = targetConsole;
-        bookingConsole.dispatchEvent(new Event('change'));
-      }
-
-      const calcSection = document.getElementById('kalkulator');
-      if (calcSection) {
-        calcSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-      showToast(`Paket ${BUSINESS_CONFIG.packages[targetConsole].label} dipilih.`);
-    });
-  });
-
-  // Tombol "Gunakan Data ke Form Booking"
-  if (applyCalcBtn) {
-    applyCalcBtn.addEventListener('click', () => {
-      const bookingConsole = document.getElementById('booking-console');
-      const bookingDuration = document.getElementById('booking-duration');
-
-      if (bookingConsole) {
-        bookingConsole.value = calcConsole.value;
-        bookingConsole.dispatchEvent(new Event('change'));
-      }
-      if (bookingDuration) {
-        bookingDuration.value = String(clampHours(calcDuration.value));
-        bookingDuration.dispatchEvent(new Event('input'));
-      }
-
-      const bookingNameInput = document.getElementById('booking-name');
-      if (bookingNameInput) {
-        bookingNameInput.focus({ preventScroll: false });
-      }
-      showToast('Data kalkulator disalin ke formulir booking.');
-    });
-  }
-
-  // Dukungan parameter URL (?paket=ps5-premium) dari halaman Beranda / Footer
-  const urlParams = new URLSearchParams(window.location.search);
-  const paketParam = urlParams.get('paket');
-  if (paketParam && BUSINESS_CONFIG.packages[paketParam]) {
-    calcConsole.value = paketParam;
-    calcConsole.dispatchEvent(new Event('change'));
-  }
-
-  updateCalculator(false);
 }
 
 /**
@@ -1295,7 +1164,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
   initCatalogFilter();
   initConsolePickers();
-  initRentalCalculator();
   initBookingForm();
   initContactForm();
   initCopyButtons();
